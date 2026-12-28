@@ -15,7 +15,10 @@ import type {
   Data,
   ExcelTableReturnType,
 } from "../data-model/excel-table";
-import { generateColumnName } from "../utils/generate-column-name";
+import {
+  generateColumnName,
+  getColumnName,
+} from "../utils/generate-column-name";
 import { styleGenerator } from "../utils/content-generator/styles";
 import { contentTypeGenerator } from "../utils/content-generator/content-types";
 import { appGenerator } from "../utils/content-generator/app";
@@ -38,7 +41,7 @@ import type JSZip from "jszip";
 import { generateDropDown } from "../utils/drop-down-utils";
 import { processDataValidation } from "../utils/data-validation.utils";
 export async function generateExcel<T extends object = object>(
-  data: ExcelTable<T>
+  data: ExcelTable<T>,
 ): ExcelTableReturnType {
   if (typeof data.creator == "string" && data.creator.trim().length <= 0) {
     throw 'length of "creator" most be bigger then 0';
@@ -705,14 +708,11 @@ export async function generateExcel<T extends object = object>(
             } else {
               fIndex = frozen.index;
             }
-            if (fIndex > cols.length - 1) {
-              cols = generateColumnName(cols, fIndex);
-            }
             //TODO
             split = {
               type: "V",
               startAt: {
-                r: cols[fIndex]! + 1,
+                r: getColumnName(cols, fIndex) + 1,
               },
               split: fIndex,
             };
@@ -721,19 +721,13 @@ export async function generateExcel<T extends object = object>(
             let splitO;
             if (typeof frozen.index === "number") {
               splitO = frozen.index as number;
-              if (!cols[splitO]) {
-                cols = generateColumnName(cols, splitO);
-              }
-              two = cols[splitO]! + (frozen.index + 1);
+              two = getColumnName(cols, splitO) + (frozen.index + 1);
             } else {
               splitO = {
                 y: frozen.index.r,
                 x: frozen.index.c,
               };
-              if (!cols[frozen.index.c]) {
-                cols = generateColumnName(cols, frozen.index.c as number);
-              }
-              two = cols[frozen.index.c]! + (frozen.index.r + 1);
+              two = getColumnName(cols, frozen.index.c) + (frozen.index.r + 1);
             }
             split = {
               startAt: {
@@ -822,7 +816,7 @@ export async function generateExcel<T extends object = object>(
           formCtlStr = formCtlStr.replace(
             "**fmlaLink**",
             'fmlaLink="$' +
-              cols[linkAddress.col] +
+              getColumnName(cols, linkAddress.col) +
               "$" +
               (linkAddress.row + 1) +
               '"',
@@ -1040,11 +1034,11 @@ export async function generateExcel<T extends object = object>(
             ? ' ht="' + title.height + '" customHeight="1" '
             : "";
         const tStyle = title.styleId ? title.styleId : "titleStyle";
-        const refString = cols[left] + "" + (rowCount + top);
+        const refString = getColumnName(cols, left) + "" + (rowCount + top);
         mergesCellArray.push(
           refString +
             ":" +
-            cols[left + consommeCol - 1] +
+            getColumnName(cols, left + consommeCol - 1) +
             (rowCount + consommeRow + top),
         );
         if (typeof commentTitle != "undefined") {
@@ -1145,9 +1139,9 @@ export async function generateExcel<T extends object = object>(
           xl_tableFolder = xlFolder?.folder("tables");
         }
       }
-      sheetDimensions.start = cols[shiftCount] + "" + rowCount;
+      sheetDimensions.start = getColumnName(cols, shiftCount) + "" + rowCount;
       sheetDimensions.end =
-        cols[shiftCount + sheetData.headers.length - 1] +
+        getColumnName(cols, shiftCount + sheetData.headers.length - 1) +
         "" +
         (rowCount + sheetData.data.length);
 
@@ -1181,10 +1175,7 @@ export async function generateExcel<T extends object = object>(
             true,
           );
           if (result === true) {
-            if (!cols[innerIndex]) {
-              cols = generateColumnName(cols, innerIndex as number);
-            }
-            mergeRowConditionMap[cols[innerIndex]!] = {
+            mergeRowConditionMap[getColumnName(cols, innerIndex)] = {
               inProgress: true,
               start: rowCount,
             };
@@ -1217,7 +1208,7 @@ export async function generateExcel<T extends object = object>(
         if (sheetData.withoutHeader) {
           return;
         }
-        const refString = cols[innerIndex] + "" + rowCount;
+        const refString = getColumnName(cols, innerIndex) + "" + rowCount;
         if (typeof sheetData.commentCondition == "function") {
           const checkCommentCondition = sheetData.commentCondition(
             v,
@@ -1280,7 +1271,7 @@ export async function generateExcel<T extends object = object>(
         } else {
           sheetDataString +=
             '<c r="' +
-            cols[innerIndex] +
+            getColumnName(cols, innerIndex) +
             rowCount +
             '" ' +
             (headerStyleKey && styleMapper.styleIndexMap[headerStyleKey]
@@ -1386,30 +1377,30 @@ export async function generateExcel<T extends object = object>(
               let mergeStr = "";
               if (mergeType == "both") {
                 mergeStr =
-                  cols[mergeStart] +
+                  getColumnName(cols, mergeStart) +
                   "" +
                   rowCount +
                   ":" +
-                  cols[mergeStart + mergeValue[1]] +
+                  getColumnName(cols, mergeStart + mergeValue[1]) +
                   "" +
                   (rowCount + mergeValue[0]);
               } else {
                 if (mergeType == "col") {
                   mergeStr =
-                    cols[mergeStart] +
+                    getColumnName(cols, mergeStart) +
                     "" +
                     rowCount +
                     ":" +
-                    cols[mergeStart + mergeValue[0]] +
+                    getColumnName(cols, mergeStart + mergeValue[0]) +
                     "" +
                     rowCount;
                 } else {
                   mergeStr =
-                    cols[mergeStart] +
+                    getColumnName(cols, mergeStart) +
                     "" +
                     rowCount +
                     ":" +
-                    cols[mergeStart] +
+                    getColumnName(cols, mergeStart) +
                     "" +
                     (rowCount + mergeValue[0]);
                 }
@@ -1472,10 +1463,7 @@ export async function generateExcel<T extends object = object>(
                 keyIndex,
                 false,
               );
-              if (!cols[keyIndex]) {
-                cols = generateColumnName(cols, keyIndex);
-              }
-              const columnKey = cols[keyIndex]!;
+              const columnKey = getColumnName(cols, keyIndex);
 
               let item = mergeRowConditionMap[columnKey];
               if (result === true) {
@@ -1501,7 +1489,7 @@ export async function generateExcel<T extends object = object>(
             if (typeof dataEl == "undefined") {
               dataEl = "";
             }
-            const refString = cols[keyIndex] + "" + rowCount;
+            const refString = getColumnName(cols, keyIndex) + "" + rowCount;
             if (typeof sheetData.commentCondition == "function") {
               const checkCommentCondition = sheetData.commentCondition(
                 dataEl,
@@ -1579,7 +1567,7 @@ export async function generateExcel<T extends object = object>(
               if (typeof dataEl == "string") {
                 const localCell =
                   '<c r="' +
-                  cols[keyIndex] +
+                  getColumnName(cols, keyIndex) +
                   rowCount +
                   '" t="s" ' +
                   (cellStyle && styleMapper.styleIndexMap[cellStyle]
@@ -1629,7 +1617,7 @@ export async function generateExcel<T extends object = object>(
               } else {
                 const localCell =
                   '<c r="' +
-                  cols[keyIndex] +
+                  getColumnName(cols, keyIndex) +
                   rowCount +
                   '" ' +
                   (cellStyle && styleMapper.styleIndexMap[cellStyle]
@@ -1662,7 +1650,7 @@ export async function generateExcel<T extends object = object>(
           if (sheetData.sortAndFilter.mode == "all") {
             sheetSortFilter +=
               '<autoFilter ref="A1:' +
-              cols[colsLength - 1] +
+              getColumnName(cols, colsLength - 1) +
               "" +
               (rowCount - 1) +
               '" />';
@@ -1684,7 +1672,7 @@ export async function generateExcel<T extends object = object>(
           if (!header?.formula) {
             return;
           }
-          const columnRef = cols[v];
+          const columnRef = getColumnName(cols, v);
           formulaSheetObj[columnRef + "" + rowCount] = {
             start: sheetData.withoutHeader ? columnRef + "1" : columnRef + "2",
             end: columnRef + "" + (rowCount - 1),
@@ -1703,8 +1691,10 @@ export async function generateExcel<T extends object = object>(
           }
           conditionalFormatting.push({
             ...header.conditionalFormatting,
-            start: sheetData.withoutHeader ? cols[v] + "1" : cols[v] + "2",
-            end: cols[v] + "" + (rowCount - 1),
+            start: sheetData.withoutHeader
+              ? getColumnName(cols, v) + "1"
+              : getColumnName(cols, v) + "2",
+            end: getColumnName(cols, v) + "" + (rowCount - 1),
           });
         });
       }

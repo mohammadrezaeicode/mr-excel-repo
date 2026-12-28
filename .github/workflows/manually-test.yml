@@ -18,6 +18,9 @@ on:
         description: 'Node Environment'
         required: true  
         default: '20.x'
+
+permissions: {}
+
 jobs:
   test:
     name: Test

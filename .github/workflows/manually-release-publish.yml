@@ -28,6 +28,9 @@ on:
   #     - main
   #   paths:
   #     - CHANGELOG.md
+
+permissions: {}
+
 jobs:
   release:
     if: ${{ github.event.inputs.skip-release == 'false' }}

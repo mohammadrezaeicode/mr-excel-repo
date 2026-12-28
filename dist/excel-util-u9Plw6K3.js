@@ -1,12 +1,17 @@
-//#region src/utils/generate-column-name.ts
+// src/utils/generate-column-name.ts
 function e(t, n, r = "", i = [], a = -1) {
 	let o = t.length;
 	for (let e = 0; e < o; e++) i.push(r + t[e]);
 	return n < i.length ? i : e(t, n, i[a + 1], i, a + 1);
 }
-//#endregion
-//#region src/data-model/const-data.ts
-var t = {
+function t(e, t) {
+	if (e[t]) return e[t];
+	let n = "", r = t + 1;
+	for (; r > 0;) r--, n = String.fromCharCode(65 + r % 26) + n, r = Math.floor(r / 26);
+	return n;
+}
+// src/data-model/const-data.ts
+var n = {
 	percentage: { key: 9 },
 	fraction: { key: 13 },
 	short_date: { key: 14 },
@@ -130,10 +135,9 @@ var t = {
 		key: 188,
 		value: "<numFmt numFmtId=\"188\" formatCode=\"&quot;$&quot;#,##0\" />"
 	}
-}, n = /* @__PURE__ */ "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-//#endregion
-//#region src/utils/excel-util.ts
-function r(t, n) {
+}, r = /* @__PURE__ */ "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+// src/utils/excel-util.ts
+function i(t, n) {
 	if (t = t.toUpperCase(), !/^[A-Z]+[0-9]+$/.test(t)) throw "Invalid Reference";
 	let r = t.replace(/[0-9]/g, ""), i = parseInt(t.substring(r.length));
 	i = Math.max(0, i - 1);
@@ -143,5 +147,4 @@ function r(t, n) {
 		row: i
 	};
 }
-//#endregion
-export { e as i, n, t as r, r as t };
+export { t as a, e as i, r as n, n as r, i as t };

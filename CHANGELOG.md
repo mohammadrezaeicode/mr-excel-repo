@@ -1,5 +1,16 @@
 # Changelog
 
+## Version 8.0.1 (2026-12-28)
+
+### Security
+
+- Fixed a Regular Expression Denial of Service (ReDoS) vulnerability (CWE-1333) in `extractExcelData()`, `excelToJson()`, and related read functions. A maliciously crafted `xl/workbook.xml` caused catastrophic backtracking on the expressions used to extract the `<sheets>` element and sheet `name`/`sheetId` attributes, blocking the event loop for seconds on small uploads. Replaced the vulnerable regexes with linear-time `indexOf`-based scanning (`getSheetsElement`, `getAttribute`, `matchTagBlocks`).
+
+### Improvements
+
+- Fixed column addressing beyond column Z (issue #11): `getColumnName()` now computes Excel column names directly (0=A, 25=Z, 26=AA, ...) instead of relying on a pre-expanded `cols` array, so headers past column Z (AA, AB, ..., ZZ, AAA, ...) resolve correctly in `generateExcel()`.
+- Refactored column-name generation in `generateExcel()` to reuse the `getColumnName()` helper (`src/utils/generate-column-name.ts`) instead of eagerly mutating the `cols` array, eliminating redundant pre-expansion guards.
+
 ## Version 8.0.0 (2026-06-09)
 
 ### Improvements
