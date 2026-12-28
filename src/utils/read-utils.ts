@@ -38,6 +38,41 @@ function getRValue(element: string) {
   }
   return null; // Return null if 'r' attribute is not found
 }
+// Same results as the former expressions, but in linear time.
+function getSheetsElement(xml: string) {
+  const lastClose = xml.lastIndexOf("sheets>");
+  if (lastClose < 7) return xml;
+  const open = xml.lastIndexOf("<sheets", lastClose - 7);
+  if (open < 0) return xml;
+  return xml.slice(open, xml.indexOf("sheets>", open + 7) + 7);
+}
+function getAttribute(tag: string, attribute: string) {
+  const open = attribute + '="';
+  const lineEnd = tag.search(/[\n\r\u2028\u2029]/);
+  const firstLine = lineEnd < 0 ? tag.length : lineEnd;
+  const closed = (i: number) => i >= 0 && tag.indexOf('"', i + open.length) >= 0;
+  let at = tag.indexOf(open, firstLine);
+  if (!closed(at)) {
+    at = tag.lastIndexOf(open, firstLine);
+    if (!closed(at)) at = at > 0 ? tag.lastIndexOf(open, at - 1) : -1;
+  }
+  if (at < 0) return tag;
+  return tag.slice(at + open.length, tag.indexOf('"', at + open.length));
+}
+// Same results as the former expressions, but in linear time.
+function matchTagBlocks(xml: string, openTag: string, closeTag: string) {
+  const result: string[] = [];
+  let pos = 0;
+  while (true) {
+    const open = xml.indexOf(openTag, pos);
+    if (open < 0) break;
+    const close = xml.indexOf(closeTag, open);
+    if (close < 0) break;
+    result.push(xml.slice(open, close + closeTag.length));
+    pos = close + closeTag.length;
+  }
+  return result;
+}
 export async function extractExcelData(
   uri: string,
   isBackend: boolean = false,
@@ -64,7 +99,7 @@ export async function extractExcelData(
   function generateDataArray(filename: string, fileData: any) {
     let maxCol = 0;
     let resultData: ExtractedData = [];
-    let rows = fileData.match(/<c[\s\S\n]*?<\/c>/g);
+    let rows = matchTagBlocks(fileData, "<c", "</c>");
     if (Array.isArray(rows)) {
       rows.forEach((v) => {
         let value = getValueWithinV(v);
@@ -153,10 +188,10 @@ export async function extractExcelData(
             if (zip.files[filename])
               zip.files[filename].async("string").then(function (fileData) {
                 if (filename.indexOf("sharedStrings") >= 0) {
-                  let rows = fileData.match(/<si[\s\S\n]*?<\/si>/g);
+                  let rows = matchTagBlocks(fileData, "<si", "</si>");
                   if (Array.isArray(rows)) {
                     rows.forEach((va) => {
-                      let t = va.match(/<t[\s\S\n]*?<\/t>/g);
+                      let t = matchTagBlocks(va, "<t", "</t>");
                       if (Array.isArray(t)) {
                         let result = t.reduce((res, curr) => {
                           return res + getValueWithinT(curr);
@@ -184,27 +219,16 @@ export async function extractExcelData(
                   }
                 }
                 if (filename.indexOf("workbook") >= 0) {
-                  const sheetsTag = fileData.replace(
-                    /(.*[\n\s\S]*)(<sheets[\n\s\S]*?sheets>)(.*[\n\s\S]*)/,
-                    "$2",
-                  );
+                  const sheetsTag = getSheetsElement(fileData);
                   const sheets = sheetsTag.split("<sheet ").slice(1);
                   sheets.forEach((v, i) => {
                     let id = i + 1;
                     let name = "Sheet " + id;
                     if (v.indexOf("name=") >= 0) {
-                      name = v.replace(
-                        /(.*[\n\s\S]*?)name="([^"]*)"(.*[\n\s\S]*)/,
-                        "$2",
-                      );
+                      name = getAttribute(v, "name");
                     }
                     if (v.indexOf("sheetId=") > 0) {
-                      id = Number(
-                        v.replace(
-                          /(.*[\n\s\S]*?)sheetId="([^"]*)"(.*[\n\s\S]*)/,
-                          "$2",
-                        ),
-                      );
+                      id = Number(getAttribute(v, "sheetId"));
                       if (isNaN(id)) {
                         id = i + 1;
                       }

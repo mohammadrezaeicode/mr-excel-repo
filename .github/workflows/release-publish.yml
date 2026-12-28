@@ -3,10 +3,15 @@ on:
   push:
     branches:
       - main
+
+permissions: {}
+
 jobs:
   release:
     name: Create release package
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps: 
     - name: Checkout to code
       uses: actions/checkout@v4

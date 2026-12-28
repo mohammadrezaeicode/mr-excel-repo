@@ -1221,6 +1221,33 @@ describe("generateExcel data tests", () => {
     });
     expect(generateColumnSpyObj).toHaveBeenCalledWith(cols, 31);
   }, 150000);
+  test("column name addressing beyond Z (issue #11)", async () => {
+    const headers = Array.from({ length: 703 }, (_, i) => ({
+      label: "k" + i,
+      text: "h" + i,
+    }));
+    const row = Object.fromEntries(
+      headers.map((h, i) => [h.label, i]),
+    );
+    const data: ExcelTable = {
+      backend: true,
+      notSave: true,
+      generateType: "nodebuffer",
+      sheet: [{ name: "S", headers, data: [row, row] }],
+    };
+    const buf = await generateExcel(data);
+    const xml = await readSheet1(buf);
+    expect(xml).toContain('<c r="Z1"');
+    expect(xml).toContain('<c r="Z2"');
+    expect(xml).toContain('<c r="AA1"');
+    expect(xml).toContain('<c r="AA2"');
+    expect(xml).toContain('<c r="AJ1"');
+    expect(xml).toContain('<c r="AJ2"');
+    expect(xml).toContain('<c r="BA1"');
+    expect(xml).toContain('<c r="BA2"');
+    expect(xml).toContain('<c r="ZZ1"');
+    expect(xml).toContain('<c r="ZZ2"');
+  }, 60000);
   test("exceptions", async () => {
     expect(
       await generateExcel({

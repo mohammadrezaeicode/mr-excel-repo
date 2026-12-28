@@ -39,8 +39,7 @@ export async function replaceInExcel(
   let zips = await JSZip.loadAsync(data).then(async function (zip) {
     let keys = Object.keys(zip.files).filter(
       (value) =>
-        (value.indexOf("xl/worksheets/") == 0 &&
-          value.length - 4 == value.lastIndexOf(".xml")) ||
+        (value.indexOf("xl/worksheets/") == 0 && value.endsWith(".xml")) ||
         value == "xl/sharedStrings.xml",
     );
 

@@ -1,11 +1,22 @@
 # MR Excel
-[![Test](https://github.com/mohammadrezaeicode/mr-excel-repo/actions/workflows/test.yml/badge.svg)](https://github.com/mohammadrezaeicode/mr-excel-repo/actions/workflows/test.yml) ![Release & Publish](https://github.com/mohammadrezaeicode/mr-excel-repo/actions/workflows/release-publish.yml/badge.svg) ![E2E & Functional Tests](https://github.com/mohammadrezaeicode/mr-excel-example-gallery/actions/workflows/e2e+func.yml/badge.svg)
+[![Test](https://github.com/mohammadrezaeicode/mr-excel-repo/actions/workflows/test.yml/badge.svg)](https://github.com/mohammadrezaeicode/mr-excel-repo/actions/workflows/test.yml) ![Release & Publish](https://github.com/mohammadrezaeicode/mr-excel-repo/actions/workflows/release-publish.yml/badge.svg) ![E2E & Functional Tests](https://github.com/mohammadrezaeicode/mr-excel-example-gallery/actions/workflows/e2e+func.yml/badge.svg) [![Socket Badge](https://badge.socket.dev/npm/package/mr-excel/8.0.1)](https://badge.socket.dev/npm/package/mr-excel/8.0.1)
 
 `MR-Excel` is a powerful JavaScript library designed for reading and writing Excel files. It enables users to extract data seamlessly from Excel documents while providing an array of advanced writing features. These include commenting, styling, applying formulas, merging cells, inserting images into cells, adding background images, grouping rows, and implementing conditional formatting. Additionally, the library supports multi-style values and offers functions for cell merging and styling, as well as commenting features.
 
 For front-end-specific tasks, the library includes functions such as `excelToNode` and `convertTableToExcel`, which facilitate reading and inserting nodes into the DOM. This library also supports the generation of CSV and text file formats, enhancing its versatility for various data handling needs.
 
 Starting with version 8, end-to-end (E2E) and functional tests are available in the ["**_`mr-excel-example-gallery`_**"](https://github.com/mohammadrezaeicode/mr-excel-example-gallery) repository. For additional details on the test setup and available test cases, see the repository.!["workflow"](https://github.com/mohammadrezaeicode/mr-excel-example-gallery/blob/main/workflow.png?raw=true)
+
+<a id="security"></a>
+
+## Security [⬆️](#table-of-contents)
+
+mr-excel follows responsible disclosure. Please report security vulnerabilities by email to [mohammadrezaeicode@gmail.com](mailto:mohammadrezaeicode@gmail.com) — see [SECURITY.md](./SECURITY.md) for the full policy.
+
+### Fixed in 8.0.1
+
+A Regular Expression Denial of Service (ReDoS) vulnerability (CWE-1333) affecting `extractExcelData()`, `excelToJson()`, and related read functions has been fixed. A malicious `xl/workbook.xml` could cause catastrophic backtracking while parsing the `<sheets>` element and sheet `name`/`sheetId` attributes, blocking the Node.js event loop on small uploads (relevant for backend use documented under the `fetch` option). The vulnerable regexes were replaced with linear-time `indexOf`-based scanning. Credit: F1Security Team HLML (@HLMLSAMDO).
+
 
 
 Important functions of the library are defined with specific use cases as follows:
@@ -1204,6 +1215,8 @@ const data = {
 We provide specific options for customizing Excel headers. Since the header is a mandatory component, the `withoutHeader` option cannot be used to omit it. The `headerHeight` option allows you to set the height of the header row. Additionally, the `headerStyleKey` property specifies the default style for each cell, with its value corresponding to the style ID; detailed functionality is outlined in the Styles section.
 
 Each header cell comes with additional properties beyond just the label and text. The `size` property defines the width of the column, while the `formula` property applies a formula to all rows (excluding the header) within that column, ultimately affecting the last cell in the column.
+
+> Columns are addressed using Excel-style letters (A, B, ..., Z, AA, AB, ..., ZZ, AAA, ...). Sheets with more than 26 columns are supported automatically; cell references beyond column Z (for example `AA1`, `AJ1`, `ZZ1`) are generated correctly.
 
 <details>
 <summary>Display Code</summary>

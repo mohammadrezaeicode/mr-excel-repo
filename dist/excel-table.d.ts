@@ -89,19 +89,19 @@ declare type BorderOption = {
  * @class
  * @extends {Uint8Array}
  */
-declare class Buffer_2 extends Uint8Array {
+declare class Buffer extends Uint8Array {
     constructor(str: string, encoding?: string);
     constructor(size: number);
     constructor(array: Uint8Array);
     constructor(arrayBuffer: ArrayBuffer, byteOffset?: number, length?: number);
-    static alloc(size: number, fill?: string | Buffer_2 | number, encoding?: string): Buffer_2;
-    static from(arrayBuffer: ArrayBuffer, byteOffset?: number, length?: number): Buffer_2;
-    static from(data: number[]): Buffer_2;
-    static from(str: string, encoding?: string): Buffer_2;
+    static alloc(size: number, fill?: string | Buffer | number, encoding?: string): Buffer;
+    static from(arrayBuffer: ArrayBuffer, byteOffset?: number, length?: number): Buffer;
+    static from(data: number[]): Buffer;
+    static from(str: string, encoding?: string): Buffer;
     write(string: string, offset?: number, length?: number, encoding?: string): number;
     toString(encoding?: string, start?: number, end?: number): string;
-    slice(start?: number, end?: number): Buffer_2;
-    static concat(list: Buffer_2[], totalLength?: number): Buffer_2;
+    slice(start?: number, end?: number): Buffer;
+    static concat(list: Buffer[], totalLength?: number): Buffer;
     length: number;
     byteOffset: number;
 }
@@ -335,7 +335,7 @@ declare namespace DataModel {
         ExtractedData,
         ExtractResult,
         ReadResult,
-        Buffer_2 as Buffer,
+        Buffer,
         ReplacerOption,
         ExcelToNodeConfig,
         SheetProcessResult,
@@ -462,7 +462,7 @@ declare interface ExcelTableOption {
 /**
  * ExcelTableReturnType - interface for representing the return type of Excel table operations.
  */
-declare type ExcelTableReturnType = Promise<string | number[] | Blob | Buffer_2 | undefined | void>;
+declare type ExcelTableReturnType = Promise<string | number[] | Blob | Buffer | undefined | void>;
 
 export declare function excelToJson(uri: string, fetchFunc?: Function, withHeader?: boolean, defaultPropertyPrefix?: string): Promise<Record<string, object>>;
 
@@ -843,7 +843,7 @@ declare interface ReadResult {
     maxLengthOfColumn: Record<string, number>;
 }
 
-export declare function replaceInExcel(url: string | null | undefined, replaceData: Record<string, string | number | boolean>, option?: ReplacerOption): Promise<string | number[] | Buffer_2 | Blob>;
+export declare function replaceInExcel(url: string | null | undefined, replaceData: Record<string, string | number | boolean>, option?: ReplacerOption): Promise<string | number[] | Buffer | Blob>;
 
 /**
  * ReplacerOption - Represents options for the replacer.
@@ -853,7 +853,7 @@ declare interface ReplacerOption {
     fileName?: string;
     backend?: boolean;
     fetch?: Function;
-    data?: Blob | Buffer_2;
+    data?: Blob | Buffer;
     notSave?: boolean;
     generateType?: "nodebuffer" | "array" | "binarystring" | "base64";
 }

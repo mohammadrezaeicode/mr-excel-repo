@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
-import { generateColumnName } from "../../../src/utils/generate-column-name";
+import { generateColumnName, getColumnName } from "../../../src/utils/generate-column-name";
 const cols: string[] = [
   "A",
   "B",
@@ -251,5 +251,22 @@ describe("getColRowBaseOnRefString data tests", () => {
       "CY",
       "CZ",
     ]);
+  });
+  test("getColumnName returns correct address beyond Z", () => {
+    expect(getColumnName(cols, 0)).toBe("A");
+    expect(getColumnName(cols, 25)).toBe("Z");
+    expect(getColumnName(cols, 26)).toBe("AA");
+    expect(getColumnName(cols, 35)).toBe("AJ");
+    expect(getColumnName(cols, 51)).toBe("AZ");
+    expect(getColumnName(cols, 52)).toBe("BA");
+    expect(getColumnName(cols, 701)).toBe("ZZ");
+    expect(getColumnName(cols, 702)).toBe("AAA");
+  });
+  test("getColumnName stays correct after cols is pre-expanded", () => {
+    const expanded = generateColumnName([...cols], 31);
+    expect(getColumnName(expanded, 30)).toBe("AE");
+    expect(getColumnName(expanded, 35)).toBe("AJ");
+    expect(getColumnName(expanded, 52)).toBe("BA");
+    expect(getColumnName(expanded, 702)).toBe("AAA");
   });
 });

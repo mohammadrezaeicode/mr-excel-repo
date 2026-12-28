@@ -28,11 +28,16 @@ on:
   #     - main
   #   paths:
   #     - CHANGELOG.md
+
+permissions: {}
+
 jobs:
   release:
     if: ${{ github.event.inputs.skip-release == 'false' }}
     name: Create release package
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps: 
     - name: Checkout to code
       uses: actions/checkout@v4

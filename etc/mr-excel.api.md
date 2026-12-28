@@ -98,7 +98,7 @@ export namespace DataModel {
         ExtractedData,
         ExtractResult,
         ReadResult,
-        Buffer_2 as Buffer,
+        Buffer,
         ReplacerOption,
         ExcelToNodeConfig,
         SheetProcessResult,
@@ -131,10 +131,10 @@ export function generateExcel<T extends object = object>(data: ExcelTable<T>): E
 export function generateText<T extends object = object>(excelTable: ExcelTable<T>, asZip?: boolean): Promise<string[] | "done">;
 
 // Warning: (ae-forgotten-export) The symbol "ReplacerOption" needs to be exported by the entry point excel-table.d.ts
-// Warning: (ae-forgotten-export) The symbol "Buffer_2" needs to be exported by the entry point excel-table.d.ts
+// Warning: (ae-forgotten-export) The symbol "Buffer" needs to be exported by the entry point excel-table.d.ts
 //
 // @public (undocumented)
-export function replaceInExcel(url: string | null | undefined, replaceData: Record<string, string | number | boolean>, option?: ReplacerOption): Promise<string | number[] | Buffer_2 | Blob>;
+export function replaceInExcel(url: string | null | undefined, replaceData: Record<string, string | number | boolean>, option?: ReplacerOption): Promise<string | number[] | Buffer | Blob>;
 
 // Warning: (ae-forgotten-export) The symbol "SideBySide" needs to be exported by the entry point excel-table.d.ts
 //
